@@ -3,14 +3,26 @@
   "short_name": "SKATE SALES",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070B14",
-  "theme_color": "#070B14",
+  "background_color": "#5A0000",
+  "theme_color": "#5A0000",
   "icons": [
     {
-      "src": "logo.png",
+      "src": "RADA_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "RADA_app_icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "RADA_icon_maskable_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
