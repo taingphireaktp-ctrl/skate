@@ -20,6 +20,21 @@
       overflow: hidden;
       background: #490001;
     }
+    .loader-bg {
+      position: fixed;
+      inset: 0;
+      background: #490001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 0;
+    }
+    .loader-bg img {
+      width: min(68vw, 320px);
+      height: auto;
+      display: block;
+      border-radius: 16px;
+    }
     iframe {
       position: fixed;
       top: -8px;
@@ -28,10 +43,15 @@
       height: calc(100% + 8px);
       border: none;
       display: block;
+      z-index: 1;
+      background: transparent;
     }
   </style>
 </head>
 <body>
+  <div class="loader-bg">
+    <img src="Logo.jpg" alt="RADA Shop" />
+  </div>
   <iframe
     src="https://script.google.com/macros/s/AKfycbyMQOIZ1ZVPvctzwUgm9u9HwA3Q01hbLQFPs3VSefCHXr9I9RMWf7kiydXNQ9Pr1sxw/exec"
     allow="clipboard-write; fullscreen">
