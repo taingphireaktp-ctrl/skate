@@ -25,7 +25,7 @@
     .loader-bg {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 46%, #5E0002 0%, #3A0001 68%, #1C0000 100%);
+      background: radial-gradient(circle at 50% 47%, #5E0002 0%, #3A0001 68%, #1C0000 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -42,38 +42,26 @@
 
     .logo-stage {
       position: relative;
-      width: min(92vw, 420px);
-      height: min(78vw, 350px);
+      width: min(88vw, 390px);
+      height: min(68vw, 300px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Option B: Canvas layer for twinkling particles & comet sweep */
-    #sparkCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* Option A: Soft SVG comet arc behind/around the logo */
-    .magic-arc {
+    /* Short, delicate gold star trail on canvas */
+    #goldTrailCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 2;
-      overflow: visible;
       pointer-events: none;
-      animation: arcDrift 5.5s ease-in-out infinite;
     }
 
     .logo-container {
       position: relative;
-      z-index: 3;
+      z-index: 1;
       animation: logoPulse 2.4s ease-in-out infinite;
       display: flex;
       align-items: center;
@@ -85,15 +73,15 @@
       height: auto;
       display: block;
       background: transparent;
-      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.48));
+      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.48));
     }
 
     .loading-text {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 12px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 240, 200, 0.78);
       font-weight: 700;
       animation: textFade 1.6s ease-in-out infinite alternate;
     }
@@ -106,24 +94,21 @@
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
+      background-color: #FFE87C;
+      box-shadow: 0 0 10px rgba(255, 215, 90, 0.85);
       animation: dotBounce 1.2s infinite ease-in-out both;
     }
 
-    .dot:nth-child(1) { animation-delay: -0.32s; background-color: #FF4D6D; box-shadow: 0 0 10px #FF4D6D; }
-    .dot:nth-child(2) { animation-delay: -0.16s; background-color: #F000C8; box-shadow: 0 0 10px #F000C8; }
-    .dot:nth-child(3) { background-color: #00E5FF; box-shadow: 0 0 10px #00E5FF; }
-
-    @keyframes arcDrift {
-      0%, 100% { transform: rotate(-4deg) scale(0.99); opacity: 0.88; }
-      50% { transform: rotate(4deg) scale(1.02); opacity: 1; }
-    }
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+    .dot:nth-child(3) { animation-delay: 0s; }
 
     @keyframes logoPulse {
       0%, 100% { transform: scale(0.97); }
-      50% { transform: scale(1.03); }
+      50% { transform: scale(1.025); }
     }
 
     @keyframes dotBounce {
@@ -152,39 +137,10 @@
 <body>
   <div id="loaderBg" class="loader-bg">
     <div class="logo-stage">
-      <canvas id="sparkCanvas" aria-hidden="true"></canvas>
-
-      <svg class="magic-arc" viewBox="0 0 420 350" aria-hidden="true">
-        <defs>
-          <linearGradient id="cometGrad" x1="10%" y1="80%" x2="95%" y2="15%">
-            <stop offset="0%" stop-color="#00E5FF" stop-opacity="0" />
-            <stop offset="26%" stop-color="#38BDF8" stop-opacity="0.55" />
-            <stop offset="56%" stop-color="#F000C8" stop-opacity="0.82" />
-            <stop offset="84%" stop-color="#FBBF24" stop-opacity="0.92" />
-            <stop offset="100%" stop-color="#FFF6B3" stop-opacity="0.95" />
-          </linearGradient>
-          <radialGradient id="softFlare" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
-            <stop offset="35%" stop-color="#FFE87C" stop-opacity="0.55" />
-            <stop offset="70%" stop-color="#F000C8" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#00E5FF" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-
-        <!-- Soft curved comet tail (less harsh than cross-flares) -->
-        <path
-          d="M 52 248 C 28 158, 96 54, 224 52 C 325 50, 384 122, 360 218 C 344 280, 274 314, 182 302"
-          fill="none"
-          stroke="url(#cometGrad)"
-          stroke-width="4.5"
-          stroke-linecap="round"
-        />
-        <circle cx="318" cy="78" r="28" fill="url(#softFlare)" />
-      </svg>
-
       <div class="logo-container">
         <img src="Logo.png" alt="RADA Shop" />
       </div>
+      <canvas id="goldTrailCanvas" aria-hidden="true"></canvas>
     </div>
 
     <div class="loading-text">Loading App</div>
@@ -222,23 +178,13 @@
     });
     setTimeout(dismissLoader, 9000);
 
-    // Canvas particle & moving highlight sweep around the ellipse
-    (function initSparkCanvas() {
-      const canvas = document.getElementById('sparkCanvas');
+    // Short, single-string golden star trail curving gracefully above the logo
+    (function initGoldStarTrail() {
+      const canvas = document.getElementById('goldTrailCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const palette = ['#00E5FF', '#38BDF8', '#F000C8', '#F472B6', '#FBBF24', '#B8FF00', '#FFFFFF'];
 
-      const sparks = Array.from({ length: 42 }, (_, i) => ({
-        angle: (i / 42) * Math.PI * 2,
-        speed: 0.004 + (i % 5) * 0.0011,
-        radiusOffset: ((i * 19) % 26) - 13,
-        size: 1.2 + (i % 4) * 0.85,
-        color: palette[i % palette.length],
-        phase: i * 0.7
-      }));
-
-      let w = 0, h = 0, tick = 0;
+      let w = 0, h = 0, t = 0;
       function resize() {
         const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -251,48 +197,133 @@
       resize();
       window.addEventListener('resize', resize);
 
-      function draw() {
-        if (dismissed) return;
-        tick += 0.04;
-        ctx.clearRect(0, 0, w, h);
-
-        const cx = w * 0.5;
-        const cy = h * 0.52;
-        const rx = w * 0.42;
-        const ry = h * 0.36;
-
-        // Moving comet head along the orbit
-        const headAngle = tick * 0.55 - 0.8;
-        const hx = cx + Math.cos(headAngle) * rx;
-        const hy = cy + Math.sin(headAngle) * ry;
-        const grad = ctx.createRadialGradient(hx, hy, 1, hx, hy, 34);
-        grad.addColorStop(0, 'rgba(255,255,255,0.95)');
-        grad.addColorStop(0.35, 'rgba(255,232,124,0.55)');
-        grad.addColorStop(0.7, 'rgba(240,0,200,0.2)');
-        grad.addColorStop(1, 'rgba(0,229,255,0)');
-        ctx.fillStyle = grad;
+      // Draw a crisp 4-point twinkle star
+      function drawFourPointStar(x, y, radius, alpha, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#FFF7C2';
+        ctx.shadowColor = '#FFD452';
+        ctx.shadowBlur = radius * 2.2;
         ctx.beginPath();
-        ctx.arc(hx, hy, 34, 0, Math.PI * 2);
+        const inner = radius * 0.22;
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius : inner;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw the bright starburst head
+      function drawStarburstHead(x, y, pulse) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 32 * pulse);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        glow.addColorStop(0.28, 'rgba(255, 230, 128, 0.85)');
+        glow.addColorStop(0.62, 'rgba(255, 185, 50, 0.28)');
+        glow.addColorStop(1, 'rgba(255, 160, 20, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2);
         ctx.fill();
 
-        // Twinkling multi-color sparks
-        sparks.forEach((s) => {
-          s.angle += s.speed;
-          const x = cx + Math.cos(s.angle) * (rx + s.radiusOffset);
-          const y = cy + Math.sin(s.angle) * (ry + s.radiusOffset * 0.7);
-          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(tick * 2.2 + s.phase));
+        // Long crisp rays
+        ctx.strokeStyle = 'rgba(255, 248, 210, 0.95)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-26 * pulse, 0); ctx.lineTo(26 * pulse, 0);
+        ctx.moveTo(0, -26 * pulse); ctx.lineTo(0, 26 * pulse);
+        ctx.stroke();
 
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = s.color;
+        // Diagonal subtle rays
+        ctx.strokeStyle = 'rgba(255, 215, 95, 0.7)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-14 * pulse, -14 * pulse); ctx.lineTo(14 * pulse, 14 * pulse);
+        ctx.moveTo(14 * pulse, -14 * pulse); ctx.lineTo(-14 * pulse, 14 * pulse);
+        ctx.stroke();
+
+        // Bright white core
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Elliptical arc position helper (short sweeping gold trail)
+      function pointOnArc(angle) {
+        const cx = w * 0.5;
+        const cy = h * 0.53;
+        const rx = w * 0.40;
+        const ry = h * 0.34;
+        return {
+          x: cx + Math.cos(angle) * rx,
+          y: cy + Math.sin(angle) * ry
+        };
+      }
+
+      function draw() {
+        if (dismissed) return;
+        t += 0.022;
+        ctx.clearRect(0, 0, w, h);
+
+        // Orbiting head angle & short tail arc length (about 95 degrees)
+        const headAngle = -Math.PI * 0.25 + t * 1.15;
+        const tailSpan = 1.55; // Shorter, delicate tail
+        const steps = 22;
+
+        // Soft golden ribbon under the stars
+        for (let i = 0; i < steps - 1; i++) {
+          const p0 = pointOnArc(headAngle - (i / steps) * tailSpan);
+          const p1 = pointOnArc(headAngle - ((i + 1) / steps) * tailSpan);
+          const fade = Math.pow(1 - i / steps, 1.8);
+          ctx.strokeStyle = `rgba(255, 218, 105, ${fade * 0.55})`;
+          ctx.lineWidth = 1 + fade * 2.4;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(x, y, s.size, 0, Math.PI * 2);
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        // Single string of twinkling gold stars along the short tail
+        for (let i = 1; i <= 15; i++) {
+          const frac = i / 16;
+          const ang = headAngle - frac * tailSpan;
+          const p = pointOnArc(ang);
+          const twinkle = 0.55 + 0.45 * Math.sin(t * 7 + i * 1.9);
+          const size = (1.5 + (1 - frac) * 5.2) * twinkle;
+          const alpha = Math.pow(1 - frac, 1.35) * (0.65 + 0.35 * twinkle);
+          const jitter = Math.sin(i * 4.3) * 4;
+          drawFourPointStar(p.x + jitter * 0.6, p.y + jitter * 0.5, size, alpha, i * 0.4 + t * 0.6);
+
+          // Tiny companion gold dust dot
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.7;
+          ctx.fillStyle = '#FFE88A';
+          ctx.beginPath();
+          ctx.arc(p.x - jitter * 0.9, p.y + jitter * 0.8, 0.9 + (1 - frac) * 1.1, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-        });
+        }
+
+        // Starburst head
+        const head = pointOnArc(headAngle);
+        const pulse = 0.92 + 0.14 * Math.sin(t * 5.2);
+        drawStarburstHead(head.x, head.y, pulse);
 
         requestAnimationFrame(draw);
       }
+
       requestAnimationFrame(draw);
     })();
 
