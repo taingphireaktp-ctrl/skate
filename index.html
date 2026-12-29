@@ -2017,12 +2017,7 @@
                 </tr>
               </tbody>
             </table>
-            <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
-</body>
+          </body>
           </html>
         `;
 
@@ -4834,6 +4829,11 @@
     if (appLanguage === 'km') translateDocument(document, appLanguage);
 
     loadData();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
