@@ -585,33 +585,46 @@
     // GitHub Pages direct API bridge (replaces slow Google Apps Script iframe)
     const API_URL = 'https://script.google.com/macros/s/AKfycbyMQOIZ1ZVPvctzwUgm9u9HwA3Q01hbLQFPs3VSefCHXr9I9RMWf7kiydXNQ9Pr1sxw/exec';
     async function callApi(action, args = []) {
-      if (action === 'getSalesData' || action === 'getPrefs') {
-        const qs = new URLSearchParams({ api: '1', action, force: args[0] ? '1' : '0', t: Date.now() });
-        const res = await fetch(API_URL + '?' + qs.toString(), {
-          method: 'GET',
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        if (action === 'getSalesData' || action === 'getPrefs') {
+          const qs = new URLSearchParams({ api: '1', action, force: args[0] ? '1' : '0', t: Date.now() });
+          const res = await fetch(API_URL + '?' + qs.toString(), {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            signal: ctrl.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          let json;
+          try { json = JSON.parse(text); } catch (e) { throw new Error('Not JSON (check Who has access = Anyone)'); }
+          if (!json || !json.ok) throw new Error((json && json.error) || 'API error');
+          return json.data;
+        }
+        // Use text/plain to avoid CORS preflight OPTIONS request on Apps Script
+        const res = await fetch(API_URL, {
+          method: 'POST',
           mode: 'cors',
           credentials: 'omit',
-          redirect: 'follow'
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({ action, args }),
+          signal: ctrl.signal
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        let json;
-        try { json = JSON.parse(text); } catch (e) { throw new Error('Not JSON (check Who has access = Anyone)'); }
+        const json = await res.json();
         if (!json || !json.ok) throw new Error((json && json.error) || 'API error');
         return json.data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Request timed out after 8s');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
       }
-      // Use text/plain to avoid CORS preflight OPTIONS request on Apps Script
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        mode: 'cors',
-        credentials: 'omit',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        redirect: 'follow',
-        body: JSON.stringify({ action, args })
-      });
-      const json = await res.json();
-      if (!json || !json.ok) throw new Error((json && json.error) || 'API error');
-      return json.data;
     }
 
     // Drop-in replacement for google.script.run when hosted on GitHub Pages
