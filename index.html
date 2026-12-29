@@ -256,8 +256,8 @@
 
       function pointOnCircle(angle) {
         const cx = w * 0.5;
-        const cy = h * 0.5;
-        const radius = Math.min(w, h) * 0.40;
+        const cy = h * 0.52;
+        const radius = Math.min(w, h) * 0.39;
         return {
           x: cx + Math.cos(angle) * radius,
           y: cy + Math.sin(angle) * radius
@@ -269,8 +269,11 @@
         t += 0.022;
         ctx.clearRect(0, 0, w, h);
 
-        const headAngle = -Math.PI * 0.25 + t * 1.15;
-        const tailSpan = 1.55;
+        // Start around the middle/right side of "A" (-0.08 rad) and sweep up toward the top of the logo
+        const cycle = (t * 0.42) % (Math.PI * 2);
+        const startAngle = -0.08;
+        const headAngle = startAngle - cycle;
+        const tailSpan = Math.min(1.55, Math.max(0.25, cycle));
         const steps = 22;
 
         for (let i = 0; i < steps - 1; i++) {
@@ -306,7 +309,8 @@
         }
 
         const head = pointOnCircle(headAngle);
-        const pulse = 0.92 + 0.14 * Math.sin(t * 5.2);
+        const growProgress = Math.min(1, cycle / (Math.PI * 0.55));
+        const pulse = (0.55 + 0.65 * growProgress) * (0.94 + 0.1 * Math.sin(t * 5.2));
         drawStarburstHead(head.x, head.y, pulse);
 
         requestAnimationFrame(draw);
