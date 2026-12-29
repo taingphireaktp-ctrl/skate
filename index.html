@@ -25,7 +25,7 @@
     .loader-bg {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 48%, #5E0002 0%, #3A0001 68%, #1E0000 100%);
+      background: radial-gradient(circle at 50% 46%, #5E0002 0%, #3A0001 68%, #1C0000 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -42,16 +42,38 @@
 
     .logo-stage {
       position: relative;
-      width: min(86vw, 390px);
-      height: min(74vw, 330px);
+      width: min(92vw, 420px);
+      height: min(78vw, 350px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
+    /* Option B: Canvas layer for twinkling particles & comet sweep */
+    #sparkCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Option A: Soft SVG comet arc behind/around the logo */
+    .magic-arc {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      overflow: visible;
+      pointer-events: none;
+      animation: arcDrift 5.5s ease-in-out infinite;
+    }
+
     .logo-container {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       animation: logoPulse 2.4s ease-in-out infinite;
       display: flex;
       align-items: center;
@@ -59,40 +81,19 @@
     }
 
     .loader-bg img {
-      width: min(56vw, 230px);
+      width: min(56vw, 225px);
       height: auto;
       display: block;
       background: transparent;
-      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.45));
-    }
-
-    /* Orbiting colorful magic arc + starburst head */
-    .magic-orbit {
-      position: absolute;
-      inset: 0;
-      animation: orbitSpin 4.2s linear infinite;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .magic-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .star-head {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: flarePulse 1.3s ease-in-out infinite alternate;
+      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.48));
     }
 
     .loading-text {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 12px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.75);
       font-weight: 700;
       animation: textFade 1.6s ease-in-out infinite alternate;
     }
@@ -115,14 +116,9 @@
     .dot:nth-child(2) { animation-delay: -0.16s; background-color: #F000C8; box-shadow: 0 0 10px #F000C8; }
     .dot:nth-child(3) { background-color: #00E5FF; box-shadow: 0 0 10px #00E5FF; }
 
-    @keyframes orbitSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes flarePulse {
-      0% { transform: scale(0.88) rotate(0deg); opacity: 0.85; }
-      100% { transform: scale(1.16) rotate(18deg); opacity: 1; }
+    @keyframes arcDrift {
+      0%, 100% { transform: rotate(-4deg) scale(0.99); opacity: 0.88; }
+      50% { transform: rotate(4deg) scale(1.02); opacity: 1; }
     }
 
     @keyframes logoPulse {
@@ -136,7 +132,7 @@
     }
 
     @keyframes textFade {
-      0% { opacity: 0.5; }
+      0% { opacity: 0.55; }
       100% { opacity: 0.95; }
     }
 
@@ -156,64 +152,38 @@
 <body>
   <div id="loaderBg" class="loader-bg">
     <div class="logo-stage">
+      <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+
+      <svg class="magic-arc" viewBox="0 0 420 350" aria-hidden="true">
+        <defs>
+          <linearGradient id="cometGrad" x1="10%" y1="80%" x2="95%" y2="15%">
+            <stop offset="0%" stop-color="#00E5FF" stop-opacity="0" />
+            <stop offset="26%" stop-color="#38BDF8" stop-opacity="0.55" />
+            <stop offset="56%" stop-color="#F000C8" stop-opacity="0.82" />
+            <stop offset="84%" stop-color="#FBBF24" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#FFF6B3" stop-opacity="0.95" />
+          </linearGradient>
+          <radialGradient id="softFlare" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+            <stop offset="35%" stop-color="#FFE87C" stop-opacity="0.55" />
+            <stop offset="70%" stop-color="#F000C8" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#00E5FF" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Soft curved comet tail (less harsh than cross-flares) -->
+        <path
+          d="M 52 248 C 28 158, 96 54, 224 52 C 325 50, 384 122, 360 218 C 344 280, 274 314, 182 302"
+          fill="none"
+          stroke="url(#cometGrad)"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        />
+        <circle cx="318" cy="78" r="28" fill="url(#softFlare)" />
+      </svg>
+
       <div class="logo-container">
         <img src="Logo.png" alt="RADA Shop" />
-      </div>
-
-      <div class="magic-orbit" aria-hidden="true">
-        <svg class="magic-svg" viewBox="0 0 390 330">
-          <defs>
-            <linearGradient id="rainbowTrail" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#00E5FF" stop-opacity="0" />
-              <stop offset="28%" stop-color="#38BDF8" stop-opacity="0.75" />
-              <stop offset="56%" stop-color="#F000C8" stop-opacity="0.95" />
-              <stop offset="82%" stop-color="#FBBF24" stop-opacity="1" />
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
-            </linearGradient>
-            <radialGradient id="starBurstGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
-              <stop offset="35%" stop-color="#FFE87C" stop-opacity="0.85" />
-              <stop offset="70%" stop-color="#F000C8" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#00E5FF" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-
-          <!-- Sweeping colorful elliptical magic trail -->
-          <path
-            d="M 78 242 C 35 162, 92 58, 206 52 C 306 47, 362 122, 336 205 C 318 260, 255 292, 185 284"
-            fill="none"
-            stroke="url(#rainbowTrail)"
-            stroke-width="6"
-            stroke-linecap="round"
-            opacity="0.9"
-          />
-          <path
-            d="M 96 232 C 62 164, 112 76, 210 69 C 292 64, 339 124, 319 196"
-            fill="none"
-            stroke="#FFB3F6"
-            stroke-width="2"
-            stroke-dasharray="3 9"
-            stroke-linecap="round"
-            opacity="0.8"
-          />
-
-          <!-- Sparkles along the trail -->
-          <circle cx="114" cy="116" r="2.2" fill="#00E5FF" />
-          <circle cx="152" cy="79" r="2.6" fill="#B8FF00" />
-          <circle cx="212" cy="56" r="2.5" fill="#F000C8" />
-          <circle cx="278" cy="71" r="2.2" fill="#FBBF24" />
-          <circle cx="326" cy="134" r="2.4" fill="#38BDF8" />
-          <circle cx="316" cy="218" r="2.1" fill="#F472B6" />
-          <circle cx="256" cy="272" r="2.3" fill="#FDE68A" />
-
-          <!-- Bright starburst head -->
-          <g class="star-head" transform="translate(274, 68)">
-            <circle cx="0" cy="0" r="34" fill="url(#starBurstGlow)" />
-            <path d="M -38 0 L 38 0 M 0 -38 L 0 38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
-            <path d="M -18 -18 L 18 18 M 18 -18 L -18 18" stroke="#FFE87C" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
-            <circle cx="0" cy="0" r="6" fill="#FFFFFF" />
-          </g>
-        </svg>
       </div>
     </div>
 
@@ -251,6 +221,80 @@
       setTimeout(dismissLoader, 1500);
     });
     setTimeout(dismissLoader, 9000);
+
+    // Canvas particle & moving highlight sweep around the ellipse
+    (function initSparkCanvas() {
+      const canvas = document.getElementById('sparkCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const palette = ['#00E5FF', '#38BDF8', '#F000C8', '#F472B6', '#FBBF24', '#B8FF00', '#FFFFFF'];
+
+      const sparks = Array.from({ length: 42 }, (_, i) => ({
+        angle: (i / 42) * Math.PI * 2,
+        speed: 0.004 + (i % 5) * 0.0011,
+        radiusOffset: ((i * 19) % 26) - 13,
+        size: 1.2 + (i % 4) * 0.85,
+        color: palette[i % palette.length],
+        phase: i * 0.7
+      }));
+
+      let w = 0, h = 0, tick = 0;
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width;
+        h = rect.height;
+        canvas.width = Math.max(1, Math.round(w * dpr));
+        canvas.height = Math.max(1, Math.round(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        if (dismissed) return;
+        tick += 0.04;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const rx = w * 0.42;
+        const ry = h * 0.36;
+
+        // Moving comet head along the orbit
+        const headAngle = tick * 0.55 - 0.8;
+        const hx = cx + Math.cos(headAngle) * rx;
+        const hy = cy + Math.sin(headAngle) * ry;
+        const grad = ctx.createRadialGradient(hx, hy, 1, hx, hy, 34);
+        grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+        grad.addColorStop(0.35, 'rgba(255,232,124,0.55)');
+        grad.addColorStop(0.7, 'rgba(240,0,200,0.2)');
+        grad.addColorStop(1, 'rgba(0,229,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twinkling multi-color sparks
+        sparks.forEach((s) => {
+          s.angle += s.speed;
+          const x = cx + Math.cos(s.angle) * (rx + s.radiusOffset);
+          const y = cy + Math.sin(s.angle) * (ry + s.radiusOffset * 0.7);
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(tick * 2.2 + s.phase));
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(x, y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js?v=20261229').catch(() => {});
