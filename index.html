@@ -266,12 +266,12 @@
 
       function draw() {
         if (dismissed) return;
-        t += 0.022;
+        t += 0.032;
         ctx.clearRect(0, 0, w, h);
 
         // Start around the middle/right side of "A" (-0.08 rad) and move forward clockwise
         const startAngle = -0.08;
-        const headAngle = startAngle + t * 0.95;
+        const headAngle = startAngle + t * 1.95;
         const tailSpan = 1.55;
         const steps = 22;
 
