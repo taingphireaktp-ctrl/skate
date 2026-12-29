@@ -269,10 +269,10 @@
         t += 0.022;
         ctx.clearRect(0, 0, w, h);
 
-        // Start around the middle/right side of "A" (-0.08 rad) and sweep up toward the top of the logo
+        // Start around the middle/right side of "A" (-0.08 rad) and move forward clockwise
         const cycle = (t * 0.42) % (Math.PI * 2);
         const startAngle = -0.08;
-        const headAngle = startAngle - cycle;
+        const headAngle = startAngle + cycle;
         const tailSpan = Math.min(1.55, Math.max(0.25, cycle));
         const steps = 22;
 
