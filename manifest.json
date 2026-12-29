@@ -1,7 +1,8 @@
 {
   "name": "SKATE SALES",
   "short_name": "SKATE SALES",
-  "start_url": "./index.html",
+  "start_url": "./index.html?v=20261229",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#490001",
   "theme_color": "#490001",
