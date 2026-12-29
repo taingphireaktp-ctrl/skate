@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SKATE SALES" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json?v=20261229" />
   <link rel="icon" type="image/jpeg" href="Logo.jpg" />
   <link rel="apple-touch-icon" href="Logo.jpg" />
   <title>SKATE SALES</title>
@@ -30,7 +30,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 0;
+      z-index: 2;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .loader-bg.is-hidden {
+      opacity: 0;
     }
 
     .logo-container {
@@ -41,7 +48,6 @@
       align-items: center;
     }
 
-    /* Transparent PNG blends directly into the dark-red background */
     .loader-bg img {
       width: min(68vw, 300px);
       height: auto;
@@ -124,7 +130,7 @@
   </style>
 </head>
 <body>
-  <div class="loader-bg">
+  <div id="loaderBg" class="loader-bg">
     <div class="logo-container">
       <div class="logo-glow"></div>
       <img src="Logo.png" alt="RADA Shop" />
@@ -136,13 +142,37 @@
     </div>
     <div class="loading-text">Loading App</div>
   </div>
+
   <iframe
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbyMQOIZ1ZVPvctzwUgm9u9HwA3Q01hbLQFPs3VSefCHXr9I9RMWf7kiydXNQ9Pr1sxw/exec"
     allow="clipboard-write; fullscreen">
   </iframe>
+
   <script>
+    const loader = document.getElementById('loaderBg');
+    const frame = document.getElementById('appFrame');
+    let dismissed = false;
+
+    function dismissLoader() {
+      if (dismissed) return;
+      dismissed = true;
+      loader.classList.add('is-hidden');
+      setTimeout(() => { loader.style.display = 'none'; }, 280);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data === 'skate-ready') dismissLoader();
+    });
+
+    // Fallback in case the Apps Script origin does not post skate-ready
+    frame.addEventListener('load', () => {
+      setTimeout(dismissLoader, 1500);
+    });
+    setTimeout(dismissLoader, 9000);
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20261229').catch(() => {});
     }
   </script>
 </body>
